@@ -109,6 +109,61 @@
     }
     .viewer-bar a { color: var(--accent); text-decoration: none; font-weight: 600; }
     iframe { width: 100%; height: 680px; border: 0; display: block; background: #fff; }
+    .guide-box {
+      margin-top: 18px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: 12px;
+      padding: 20px 22px;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.25);
+    }
+    .guide-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .guide-eyebrow {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent);
+    }
+    .guide-title {
+      margin: 2px 0 0;
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #f8fafc;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .guide-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+    }
+    .guide-item-label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--accent);
+      margin-bottom: 6px;
+    }
+    .guide-item p {
+      margin: 0;
+      font-size: 0.9rem;
+      color: #e2e8f0;
+      line-height: 1.5;
+    }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
     .chip {
       font-size: 0.82rem;
@@ -184,6 +239,29 @@
       <iframe id="chartFrame" src="bayesian_posteriors_rope.html" title="Bayesian A/B/C Testing Decision Engine interactive chart" loading="lazy"></iframe>
     </section>
 
+    <section class="guide-box" aria-live="polite">
+      <div class="guide-header">
+        <div>
+          <div class="guide-eyebrow">Executive Reading Guide</div>
+          <h2 class="guide-title" id="guideTitle">What This Chart Shows &amp; What To Do — Bayesian Posteriors &amp; ROPE</h2>
+        </div>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-item">
+          <div class="guide-item-label">What It Measures</div>
+          <p id="guideMeasures"></p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-label">Good vs. Bad Signal</div>
+          <p id="guideSignal"></p>
+        </div>
+        <div class="guide-item">
+          <div class="guide-item-label">Decision Rule</div>
+          <p id="guideRule"></p>
+        </div>
+      </div>
+    </section>
+
     <div class="chips">
       <a class="chip" href="bayesian_posteriors_rope.html" target="_blank" rel="noopener">Bayesian Posteriors ROPE ↗</a>
       <a class="chip" href="sequential_expected_loss.html" target="_blank" rel="noopener">Sequential Expected Loss ↗</a>
@@ -196,11 +274,42 @@
   </div>
 
   <script>
+    const CHART_GUIDES = {
+      'bayesian_posteriors_rope.html': {
+        title: 'What This Chart Shows & What To Do — Bayesian Posteriors & ROPE',
+        measures: 'Shows the plausible range of true signup rates for each version (left) and how many extra percentage points of signups each challenger adds compared to Control (right), plotted against the ±0.50 pp gray "too small to matter" (ROPE) band.',
+        signal: 'Good signal: a curve sits cleanly to the right of the gray ROPE band with minimal overlap (green Simplified_2Step: 14.44% conv, $9.54 RPV, 99.99% odds of beating Control, only 0.12% inside ROPE). Bad/inconclusive signal: heavy overlap with zero or the gray band (amber Social_Proof_Nudge: 18.47% inside ROPE).',
+        rule: 'SHIP Simplified_2Step to 100% of visitors—it lifts both signups (+2.81 pp) and revenue per visitor (+$2.49). Do NOT ship Social_Proof_Nudge yet; treat it as inconclusive noise until more data or a stronger redesign is tested.'
+      },
+      'sequential_expected_loss.html': {
+        title: 'What This Chart Shows & What To Do — Sequential Expected Loss',
+        measures: 'Replays the experiment every 600 visitors from N=600 to N=12,000. The left panel tracks odds of beating Control over time; the right panel tracks Expected Loss—the conversion cost of mistakenly picking that version too early.',
+        signal: 'Good signal: the curve locks above the 95% confidence line (left) and drops below the 0.05 pp orange risk floor (right)—green Simplified_2Step clears both rules by N=1,800 (Expected Loss 0.0034 pp). Bad signal: erratic swings and high risk above 1.5 pp (amber Social_Proof_Nudge).',
+        rule: 'Once a variant stays above 95% confidence AND below 0.05 pp Expected Loss (after at least 1–2 full weekly cycles in production), stop the test early and ship. Here, stopping at N=1,800 saves 85.0% of your remaining traffic for the next experiment.'
+      }
+    };
+
     const tabs = document.querySelectorAll('.tab');
     const frame = document.getElementById('chartFrame');
     const titleEl = document.getElementById('viewerTitle');
     const linkEl = document.getElementById('viewerLink');
     const fullBtn = document.getElementById('openFullBtn');
+    const guideTitle = document.getElementById('guideTitle');
+    const guideMeasures = document.getElementById('guideMeasures');
+    const guideSignal = document.getElementById('guideSignal');
+    const guideRule = document.getElementById('guideRule');
+
+    function updateGuide(src) {
+      const guide = CHART_GUIDES[src];
+      if (!guide) return;
+      guideTitle.textContent = guide.title;
+      guideMeasures.textContent = guide.measures;
+      guideSignal.textContent = guide.signal;
+      guideRule.textContent = guide.rule;
+    }
+
+    updateGuide('bayesian_posteriors_rope.html');
+
     tabs.forEach(btn => {
       btn.addEventListener('click', () => {
         tabs.forEach(b => b.classList.remove('active'));
@@ -211,6 +320,7 @@
         titleEl.innerHTML = 'Active View: <strong>' + label + '</strong>';
         linkEl.href = src;
         fullBtn.href = src;
+        updateGuide(src);
       });
     });
   </script>
