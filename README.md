@@ -1,6 +1,8 @@
 # Bayesian A/B/C Testing Decision Engine
 
-> **Live Interactive Dashboard:** [https://tanveerd1.github.io/bayesian-ab-testing-decision-engine/](https://tanveerd1.github.io/bayesian-ab-testing-decision-engine/) · **Repository:** [github.com/TanveerD1/bayesian-ab-testing-decision-engine](https://github.com/TanveerD1/bayesian-ab-testing-decision-engine)
+[![Launch Live Interactive Dashboard](https://img.shields.io/badge/Live_Dashboard-Launch_Interactive-0284C7?style=for-the-badge)](https://tanveerd1.github.io/bayesian-ab-testing-decision-engine/)
+
+**Portfolio Hub:** [tanveerd1.github.io](https://tanveerd1.github.io/) · **Flagship SaaS:** [BehaviorOS](https://github.com/TanveerD1/behavior-os-engine) · **Source:** [github.com/TanveerD1/bayesian-ab-testing-decision-engine](https://github.com/TanveerD1/bayesian-ab-testing-decision-engine)
 
 **Conjugate Beta-Binomial & Gamma-Poisson Experimentation with Expected Loss Stopping and ROPE Decisions for Product Growth & CRO Teams**
 
