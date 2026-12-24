@@ -70,6 +70,20 @@ flowchart LR
 
 ---
 
+## Data Provenance, Assumptions & Limitations
+
+- **Data Provenance:** All reported metrics, posterior plots, and sequential stopping traces are generated from a deterministic synthetic A/B/C experiment (`data/generate_synthetic_data.py`, `seed=42`; 12,000 simulated visitors across 3 variants)—**not** live production traffic or revenue logs.
+- **Key Statistical Assumptions:**
+  - **Conjugate Priors & Stationarity:** Closed-form Beta-Binomial (conversion) and Gamma-Poisson (revenue-per-visitor) updates assume independent, identically distributed visitor observations with stationary underlying rates. Novelty effects, day-of-week/weekend seasonality, and shifting traffic mixes can violate exchangeability and skew early posteriors.
+  - **Gamma-Poisson Revenue Simplification:** Modeling revenue rate as Gamma-Poisson is a fast conjugate approximation that ignores heavy-tailed order values, zero-inflated spend, or multi-purchase bursts; heavy-tailed B2B/e-commerce monetization warrants hurdle, log-normal, or bootstrap likelihoods.
+  - **Calibration of ROPE & Expected Loss Thresholds:** The `±0.50` percentage-point ROPE and stopping loss cutoffs are illustrative defaults rather than universal standards; meaningful indifference zones must be tied to baseline conversion rate, traffic volume, and unit economics.
+  - **Sequential Stopping Discipline:** While Bayesian expected loss handles continuous monitoring more gracefully than naive p-value peeking, stopping too early still risks acting on transient novelty spikes or unpowered subgroup effects without a minimum burn-in window (typically ≥1–2 full weekly cycles) and Sample Ratio Mismatch (SRM) checks.
+- **Before Production Deployment:**
+  - Pair the decision engine with automated SRM diagnostics, informative prior justification, full-cycle burn-in rules, and guardrail metrics (latency, error rates, refund/churn rate) validated on historical A/A tests.
+  - Obtain product and experimentation-platform sign-off on variant-specific ROPE/expected-loss tolerances before automating ship/kill decisions.
+
+---
+
 ## Quickstart Commands
 
 ```powershell
